@@ -94,10 +94,16 @@ svg{display:block;width:100%;height:auto;overflow:visible;}
 #forme-du-jour{max-width:640px;margin:14px auto 0;padding:0 14px;}
 #forme-du-jour:empty{display:none;}
 .forme{border-radius:2px;padding:14px 16px;}
-.forme.frais{background:#2F5A33;color:#EDEFF2;}
-.forme.correct{background:var(--encre);color:var(--papier);}
-.forme.reserve{background:#8C5A12;color:#FFF8E8;}
-.forme.recup{background:#8C2A1C;color:#FFF0EC;}
+/* Noms préfixés : « .recup » tout court entrait en collision avec le badge
+   du chrono de repos, qui porte white-space:nowrap — le texte de la carte
+   ne revenait plus à la ligne et étirait la page sur près de 900 px. */
+.forme.forme-frais{background:#2F5A33;color:#EDEFF2;}
+.forme.forme-correct{background:var(--encre);color:var(--papier);}
+.forme.forme-reserve{background:#8C5A12;color:#FFF8E8;}
+.forme.forme-recup{background:#8C2A1C;color:#FFF0EC;}
+/* Ceinture et bretelles : quoi qu'il arrive, la carte ne déborde pas. */
+.forme,.forme *{white-space:normal;min-width:0;}
+.forme-txt,.forme-detail{overflow-wrap:anywhere;}
 .forme-tete{display:flex;align-items:baseline;gap:10px;}
 .forme-note{font-family:'Barlow Condensed',sans-serif;font-size:44px;font-weight:700;line-height:.9;}
 .forme-niveau{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
@@ -790,7 +796,8 @@ document.addEventListener("input",e=>{
    courbatures que tu déclares — les seules que les capteurs ne
    voient pas.                                                     */
 const FORME_CLASSE = {
-  "Frais":"frais", "Correct":"correct", "Réserve":"reserve", "Récupération":"recup"
+  "Frais":"forme-frais", "Correct":"forme-correct",
+  "Réserve":"forme-reserve", "Récupération":"forme-recup"
 };
 const FORME_LIBELLES = ["aucune","légères","marquées","sévères"];
 
@@ -814,7 +821,7 @@ async function majForme(){
     d.forme!=null       ? `charge ${d.forme>0?"+":""}${d.forme}`      : null
   ].filter(Boolean).join(" · ");
 
-  b.innerHTML=`<div class="forme ${FORME_CLASSE[d.niveau]||"correct"}">
+  b.innerHTML=`<div class="forme ${FORME_CLASSE[d.niveau]||"forme-correct"}">
     <div class="forme-tete">
       <span class="forme-note">${d.score}</span>
       <span class="forme-niveau">${esc(d.niveau)}</span>
