@@ -37,6 +37,41 @@ profonde + fessiers, mercredi Push léger, jeudi course facile sur plat, vendred
 facile sur plat.
 Après le trail du 21/11, rétablir un fractionné court et reconsidérer le planning.
 
+**Planning en vigueur depuis le 7/12/2026 — c'est celui-ci qui fait foi.**
+
+| Jour | Séance |
+|---|---|
+| Lundi | Jambes, avec activation fessiers en ouverture |
+| Mardi | Push |
+| Mercredi | Pull, dos dominant |
+| Jeudi | Course — fractionné court, sur le plat |
+| Vendredi | Épaules |
+| Samedi | Sortie longue, sur le plat (le trail reprend ce créneau une fois le genou validé) |
+| Dimanche | Biceps + marche ou vélo en récup active |
+
+La logique, décidée avec lui : **la course passe avant les jambes, jamais après.**
+Une séance jambes contamine les trois jours suivants ; une sortie de course ne coûte
+presque rien à la séance jambes du surlendemain. Donc l'entraînement le plus fragile
+— la course, puisque c'est son objectif — prend les jambes fraîches.
+
+Avec les jambes le lundi, les deux sorties tombent à **J+3 et J+5**. L'ancien planning
+mettait la course le jeudi avec les jambes le mardi, soit J+2, pile au pic des
+courbatures : la sortie sautait une semaine sur deux, c'est arrivé le 3/12.
+
+Les fessiers sont désormais **en activation d'ouverture du lundi** (abduction, pas
+latéraux, équilibre unipodal), pas en séance séparée : allumés avant les séries
+lourdes, ils tiennent le genou dans l'axe. Ne pas y ajouter les quinze séries du bloc
+`fess` complet, sinon le lundi déborde et le jeudi saute à nouveau. Le bloc `fess`
+reste disponible dans l'app pour une journée de récupération.
+
+Les curls sont sortis du pull vers un bloc `bi` le dimanche : le pull devient une vraie
+séance de dos, et les biceps occupent un jour qui ne coûte rien aux jambes.
+
+**Point de vigilance à suivre :** le jeudi reste à J+3 d'une séance jambes qui pèse
+18 000 kg en 20 séries, contre 4 000 à 8 000 pour les séances du haut. S'il saute le
+jeudi deux semaines de suite, c'est que la séance jambes est trop lourde : la couper
+en deux (quadriceps / chaîne postérieure, 10-12 séries chacune).
+
 **Mise à jour du 24/11 — le trail a eu lieu.** 7,70 km en 59 min à 7'41/km,
 FC moyenne 157, max 185, **149 m de dénivelé**, plus une sortie de 1,77 km et
 44 m le même jour : environ 193 m de D+ dans la journée. **Aucun avis médical n'a été obtenu avant**, alors que la
@@ -84,9 +119,11 @@ semaine un peu de pente (tapis 4-6 %) et de la marche rapide en descente.
   jambes à ~60 % de la charge, pieds un peu plus écartés, quand il marche sans
   douleur 2-3 jours. Si la douleur apparaît en courant : vélo ou marche.
 - **Coude (long supinateur)** : irritation tendineuse, probablement liée au tennis
-  et aux tirages en prise neutre. **Pas de curl marteau.** Sangles de tirage sur les
-  exercices de dos, supination complète sur les curls, 2 reps en réserve. Pas
-  d'extension triceps au-dessus de la tête (épaule gauche non plus).
+  et aux tirages en prise neutre. **Mise à jour du 6/12 : il déclare que ça va
+  mieux.** Le curl marteau reprend en charge légère, à remonter progressivement, et
+  stop si ça tire. On garde les sangles de tirage sur les exercices de dos, la
+  supination complète sur les curls et 2 reps en réserve. Pas d'extension triceps
+  au-dessus de la tête (épaule gauche non plus).
 - **Valgus dynamique** : genoux qui rentrent vers l'intérieur en squat, en fente et
   en course, tibias vers l'extérieur. À corriger par le renforcement du moyen fessier
   et des rotateurs externes de hanche (séance Fessiers du vendredi, échauffement des
