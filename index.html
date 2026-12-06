@@ -24,9 +24,14 @@ header{position:sticky;top:0;z-index:10;background:var(--encre);color:var(--papi
 main{padding:16px 14px 24px;max-width:640px;margin:0 auto;}
 .vide{padding:40px 24px;text-align:center;color:var(--gris);font-size:14px;line-height:1.5;}
 
-.segments{display:flex;gap:6px;margin-bottom:12px;}
-.seg{flex:1;padding:9px 0;border:1px solid var(--trait);background:var(--carte);color:var(--gris);
-  font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;border-radius:2px;}
+/* La rangée passe à la ligne : avec six blocs, « Fessiers » ne rentrait
+   plus et poussait toute la page au-delà de l'écran. flex:1 seul ne suffit
+   pas — un élément flex ne rétrécit jamais sous la largeur de son mot le
+   plus long tant que min-width vaut auto. */
+.segments{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.seg{flex:1 1 28%;min-width:0;padding:9px 4px;border:1px solid var(--trait);background:var(--carte);color:var(--gris);
+  font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;border-radius:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .seg.actif{color:#fff;border-color:transparent;}
 
 .rappel{font-size:12.5px;line-height:1.5;color:var(--gris);margin:0 0 16px;}
