@@ -171,6 +171,29 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--carte);
 .sauvegarde textarea{width:100%;height:70px;font-family:'JetBrains Mono',monospace;font-size:10px;
   border:1px solid var(--trait);border-radius:2px;padding:8px;}
 button{cursor:pointer;font-family:inherit;}
+/* Validation par exercice : le bouton se détache des liens « + série ». */
+.exo-actions{align-items:center;}
+.exo-valider{margin-left:auto;text-decoration:none;border:1px solid var(--encre);
+  border-radius:2px;padding:5px 12px;color:var(--encre);font-size:12.5px;background:none;}
+.exo-valider.fait{border-color:#2E7D52;color:#2E7D52;}
+.exo-ok{font-family:'JetBrains Mono',monospace;font-size:11px;color:#2E7D52;
+  margin:8px 0 0;padding-top:8px;border-top:1px solid var(--trait);}
+
+/* Semaine */
+.semaine{border:1px solid var(--trait);border-radius:2px;overflow:hidden;background:var(--carte);}
+.sem-jour{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--trait);}
+.sem-jour:last-child{border-bottom:none;}
+.sem-ajd{background:#F3F6FA;box-shadow:inset 3px 0 0 var(--encre);}
+.sem-date{flex:0 0 74px;min-width:0;display:flex;flex-direction:column;line-height:1.25;}
+.sem-date b{font-size:13px;}
+.sem-date span{font-size:11px;color:var(--gris);}
+.sem-corps{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.sem-bloc{color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:2px;white-space:nowrap;}
+.sem-cardio{font-size:11.5px;color:var(--gris);line-height:1.35;overflow-wrap:anywhere;}
+.sem-etat{flex:0 0 auto;text-align:right;font-size:11px;font-family:'JetBrains Mono',monospace;}
+.sem-ok{color:#2E7D52;}
+.sem-non{color:#8C1B1B;}
+.sem-att{color:var(--gris);}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 </style>
 </head>
@@ -375,7 +398,10 @@ function majSync(){
 
 /* ---------- Utilitaires ---------- */
 const uid=()=>Math.random().toString(36).slice(2,10);
-const auj=()=>new Date().toISOString().slice(0,10);
+// Date locale, pas UTC : une séance tapée à 00h30 à Paris appartient au
+// jour qu'affiche le téléphone, pas à la veille.
+const auj=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);};
+const isoDate=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const dateCourte=iso=>new Date(iso+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
 const volume=s=>s.reduce((t,x)=>t+(+x.w||0)*(+x.r||0),0);
@@ -403,6 +429,52 @@ let chrono = {reste:0, id:null};
 let onglet="seance", type=null, cardioKind="course", exoChoisi=null, ouvert=null;
 let series = {};  // nombre de séries affichées par exercice
 
+/* ---------- Brouillon ----------
+   Ce qui est tapé ne vit que dans le DOM, et le DOM disparaît au moindre
+   rechargement : navigation avant/arrière, bascule sombre/clair du
+   téléphone, ou simplement un render(). On recopie donc chaque frappe
+   dans localStorage et on la repose après chaque rendu. Le brouillon est
+   daté : il s'efface de lui-même le lendemain.                          */
+const CLE_BROUILLON = "carnet:brouillon:v1";
+let brouillon = {date:"", sets:{}, notes:{}, series:{}};
+
+function lireBrouillon(){
+  try{
+    const b=JSON.parse(localStorage.getItem(CLE_BROUILLON)||"null");
+    if(b && b.date===auj()) return {date:b.date, sets:b.sets||{}, notes:b.notes||{}, series:b.series||{}};
+  }catch(e){}
+  return {date:auj(), sets:{}, notes:{}, series:{}};
+}
+function ecrireBrouillon(){
+  brouillon.date=auj();
+  try{ localStorage.setItem(CLE_BROUILLON, JSON.stringify(brouillon)); }catch(e){}
+}
+function capteBrouillon(){
+  document.querySelectorAll('#vue input[data-e]').forEach(i=>{
+    const k=type+"|"+i.dataset.e+"|"+i.dataset.s+"|"+i.dataset.c;
+    if(i.value!=="") brouillon.sets[k]=i.value; else delete brouillon.sets[k];
+  });
+  const n=document.getElementById("note");
+  if(n){ if(n.value.trim()) brouillon.notes[type]=n.value; else delete brouillon.notes[type]; }
+  brouillon.series=series;
+  ecrireBrouillon();
+}
+function poseBrouillon(){
+  document.querySelectorAll('#vue input[data-e]').forEach(i=>{
+    const v=brouillon.sets[type+"|"+i.dataset.e+"|"+i.dataset.s+"|"+i.dataset.c];
+    if(v!==undefined && v!==""){ i.value=v; majMarque(i); }
+  });
+  const n=document.getElementById("note");
+  if(n && brouillon.notes[type]) n.value=brouillon.notes[type];
+}
+
+/* La séance du jour se construit exercice par exercice. */
+function seanceDuJour(t){ return D.seances.find(s=>s.date===auj()&&s.type===t)||null; }
+function setsEnregistres(t,nom){
+  const s=seanceDuJour(t); if(!s) return null;
+  const e=s.exos.find(x=>x.n===nom); return e?e.sets:null;
+}
+
 /* ---------- Rendu ---------- */
 function jourDuJour(){ return PLANNING[new Date().getDay()]; }
 
@@ -413,19 +485,23 @@ function render(){
     (j.s?BLOCS[j.s].nom+' <span class="tete-extra">· '+BLOCS[j.s].duree+'</span>':"Pas de muscu") + (j.x?' <span class="tete-extra">· '+esc(j.x)+'</span>':'');
 
   document.getElementById("nav").innerHTML =
-    [["seance","Séance"],["progression","Progression"],["cardio","Cardio"],["poids","Poids"]]
+    [["seance","Séance"],["semaine","Semaine"],["progression","Progression"],["cardio","Cardio"],["poids","Poids"]]
     .map(([k,l])=>`<button class="nav-b ${onglet===k?'actif':''}" data-nav="${k}">${l}</button>`).join("");
 
   const v=document.getElementById("vue");
   if(onglet==="seance") v.innerHTML=vueSeance();
+  if(onglet==="semaine") v.innerHTML=vueSemaine();
   if(onglet==="progression") v.innerHTML=vueProgression();
   if(onglet==="cardio") v.innerHTML=vueCardio();
   if(onglet==="poids") v.innerHTML=vuePoids();
+  if(onglet==="seance") poseBrouillon();
 }
 
 /* ----- Séance ----- */
+// On exclut le jour même : sinon, dès le premier exercice validé, les
+// repères grisés afficheraient la séance en cours au lieu de la précédente.
 function derniere(t){
-  return D.seances.filter(s=>s.type===t).sort((a,b)=>a.date<b.date?1:-1)[0]||null;
+  return D.seances.filter(s=>s.type===t&&s.date!==auj()).sort((a,b)=>a.date<b.date?1:-1)[0]||null;
 }
 function precedents(t,nom){
   const d=derniere(t); if(!d) return [];
@@ -453,6 +529,7 @@ function vueSeance(){
     const cle=type+"|"+ei;
     const prec=precedents(type,exo.n);
     const nb=series[cle]||3;
+    const faits=setsEnregistres(type,exo.n);
     h+=`<section class="exo" data-exo="${ei}">
       <div class="exo-tete"><h2 class="exo-nom">${esc(exo.n)}</h2>${exo.tag?`<span class="pastille">${exo.tag}</span>`:''}
         <button class="recup" data-recup="${exo.r}">↻ ${fmtRecup(exo.r)}</button></div>
@@ -474,11 +551,17 @@ function vueSeance(){
       <div class="exo-actions">
         <button class="mini" data-plus="${cle}">+ série</button>
         ${nb>1?`<button class="mini" data-moins="${cle}">− série</button>`:''}
-      </div></section>`;
+        <button class="mini exo-valider${faits?' fait':''}" data-validexo="${ei}">${faits?'Mettre à jour':'Enregistrer'}</button>
+      </div>
+      ${faits?`<p class="exo-ok">Enregistré aujourd'hui : ${faits.map(x=>x.w+"×"+x.r).join("  ")}</p>`:''}
+      </section>`;
   });
 
+  const sj=seanceDuJour(type);
+  const nFaits=sj?sj.exos.length:0;
   h+=`<textarea class="zone" id="note" rows="2" placeholder="Ressenti, main, épaule gauche, fatigue…"></textarea>
-    <button class="valider" id="valider">Enregistrer la séance ${b.nom}</button>`;
+    <button class="valider" id="valider">${nFaits?`Clore la séance ${b.nom}`:`Enregistrer la séance ${b.nom}`}</button>
+    ${nFaits?`<p class="rappel" style="text-align:center">${nFaits} exercice${nFaits>1?'s':''} sur ${b.exos.length} déjà en base pour aujourd'hui.</p>`:''}`;
 
   const liste=D.seances.filter(s=>s.type===type).sort((a,b)=>a.date<b.date?1:-1).slice(0,8);
   if(liste.length){
@@ -512,22 +595,110 @@ function majMarque(inp){
   m.textContent = battu?"▲":"";
 }
 
-async function validerSeance(){
-  const b=BLOCS[type], exos=[];
-  b.exos.forEach((exo,ei)=>{
-    const sets=[];
-    document.querySelectorAll(`input[data-e="${ei}"][data-c="w"]`).forEach(w=>{
-      const r=document.querySelector(`input[data-e="${ei}"][data-s="${w.dataset.s}"][data-c="r"]`);
-      if(w.value!==""&&r.value!==""){
-        sets.push({w:parseFloat(w.value.replace(",",".")),r:parseInt(r.value,10)});
-      }
-    });
-    if(sets.length) exos.push({n:exo.n,sets});
+function litSets(ei){
+  const sets=[];
+  document.querySelectorAll(`#vue input[data-e="${ei}"][data-c="w"]`).forEach(w=>{
+    const r=document.querySelector(`#vue input[data-e="${ei}"][data-s="${w.dataset.s}"][data-c="r"]`);
+    if(w.value!==""&&r&&r.value!==""){
+      sets.push({w:parseFloat(w.value.replace(",",".")),r:parseInt(r.value,10)});
+    }
   });
-  if(!exos.length){ alert("Remplis au moins une série."); return; }
-  D.seances.push({id:uid(),date:auj(),type,exos,note:(document.getElementById("note").value||"").trim()});
+  return sets;
+}
+
+function poseSeanceDuJour(){
+  let s=seanceDuJour(type);
+  if(!s){ s={id:uid(),date:auj(),type,exos:[],note:""}; D.seances.push(s); }
+  return s;
+}
+
+/* Un exercice part en base dès qu'il est fini, sans attendre la fin de
+   la séance : si le téléphone s'éteint entre deux exercices, rien n'est
+   perdu. Revalider le même exercice remplace ses séries. */
+async function validerExo(ei){
+  const exo=BLOCS[type].exos[ei];
+  const sets=litSets(ei);
+  if(!sets.length){ alert("Remplis au moins une série de "+exo.n+"."); return; }
+  const s=poseSeanceDuJour();
+  s.exos=s.exos.filter(x=>x.n!==exo.n);
+  s.exos.push({n:exo.n,sets});
+  const n=document.getElementById("note");
+  if(n) s.note=(n.value||"").trim();
+  capteBrouillon();
   await store.ecrire(D);
-  series={}; render();
+  render();
+}
+
+async function validerSeance(){
+  const b=BLOCS[type];
+  const s=poseSeanceDuJour();
+  b.exos.forEach((exo,ei)=>{
+    const sets=litSets(ei);
+    if(sets.length){ s.exos=s.exos.filter(x=>x.n!==exo.n); s.exos.push({n:exo.n,sets}); }
+  });
+  if(!s.exos.length){
+    D.seances=D.seances.filter(x=>x!==s);
+    alert("Remplis au moins une série."); return;
+  }
+  const n=document.getElementById("note");
+  s.note=n?(n.value||"").trim():"";
+  // séance close : le brouillon de ce bloc n'a plus de raison d'être
+  Object.keys(brouillon.sets).forEach(k=>{ if(k.indexOf(type+"|")===0) delete brouillon.sets[k]; });
+  delete brouillon.notes[type];
+  brouillon.series={}; series={};
+  ecrireBrouillon();
+  await store.ecrire(D);
+  render();
+}
+
+/* ----- Semaine ----- */
+function lundiDeLaSemaine(ref){
+  const d=new Date(ref); d.setHours(12,0,0,0);
+  d.setDate(d.getDate()-((d.getDay()+6)%7));
+  return d;
+}
+
+function vueSemaine(){
+  const lundi=lundiDeLaSemaine(new Date()), ajd=auj();
+  const ordre=[1,2,3,4,5,6,0];
+  const fin=new Date(lundi); fin.setDate(lundi.getDate()+6);
+
+  let faites=0, prevues=0;
+  const lignes=ordre.map((jn,i)=>{
+    const d=new Date(lundi); d.setDate(lundi.getDate()+i);
+    const iso=isoDate(d), p=PLANNING[jn];
+    const estAjd=iso===ajd, passe=iso<ajd;
+    const muscu=p.s?BLOCS[p.s]:null;
+    // On cherche la séance réellement faite ce jour-là, quel que soit son
+    // bloc : une séance déplacée reste une séance faite.
+    const seance=D.seances.find(x=>x.date===iso)||null;
+    const decale=seance&&seance.type!==p.s?BLOCS[seance.type]:null;
+    const cardio=D.cardio.find(c=>c.date===iso);
+    if(muscu) prevues++;
+    if(seance) faites++;
+    const vol=seance?Math.round(seance.exos.reduce((t,e)=>t+volume(e.sets),0)):0;
+
+    const etat = seance ? `<span class="sem-ok">${vol.toLocaleString("fr-FR")} kg</span>`
+               : cardio && !muscu ? `<span class="sem-ok">${cardio.dist} ${cardio.kind==="piscine"?"m":"km"}</span>`
+               : passe ? `<span class="sem-non">non faite</span>`
+               : `<span class="sem-att">à venir</span>`;
+
+    return `<div class="sem-jour${estAjd?" sem-ajd":""}">
+      <div class="sem-date"><b>${p.l}</b><span>${dateCourte(iso)}</span></div>
+      <div class="sem-corps">
+        ${muscu?`<span class="sem-bloc" style="background:${muscu.teinte}">${muscu.nom}</span>`:''}
+        ${decale?`<span class="sem-bloc" style="background:${decale.teinte}">${decale.nom} fait</span>`:''}
+        ${p.x?`<span class="sem-cardio">${esc(p.x)}</span>`:''}
+        ${!muscu&&!p.x?`<span class="sem-cardio">Repos</span>`:''}
+      </div>
+      <div class="sem-etat">${etat}</div>
+    </div>`;
+  }).join("");
+
+  return `<p class="rappel">Semaine du ${dateCourte(isoDate(lundi))} au ${dateCourte(isoDate(fin))}
+    — jambes le lundi, les deux courses à J+3 et J+5.</p>
+    <div class="semaine">${lignes}</div>
+    <p class="rappel" style="margin-top:14px">${faites} séance${faites>1?'s':''} de muscu sur ${prevues} cette semaine.</p>`;
 }
 
 /* ----- Progression ----- */
@@ -786,6 +957,7 @@ document.addEventListener("click",async e=>{
       ouvert=null; await store.ecrire(D); render();
     }
   }
+  else if(t.dataset.validexo!==undefined) validerExo(+t.dataset.validexo);
   else if(t.id==="valider") validerSeance();
   else if(t.id==="ajout-cardio") ajoutCardio();
   else if(t.id==="ajout-poids") ajoutPoids();
@@ -797,8 +969,12 @@ document.addEventListener("click",async e=>{
 });
 
 document.addEventListener("input",e=>{
-  if(e.target.matches("input[data-e]")) majMarque(e.target);
+  if(e.target.matches("input[data-e]")){ majMarque(e.target); capteBrouillon(); }
+  else if(e.target.id==="note") capteBrouillon();
 });
+// Dernier filet : si la page est masquée ou fermée, on fige le brouillon.
+window.addEventListener("pagehide", capteBrouillon);
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) capteBrouillon(); });
 
 /* ---------- Score de forme du matin ----------
    Calculé par la vue `v_score_forme` en base, pas ici : le chiffre
@@ -880,6 +1056,8 @@ async function demarrer(){
   if(!D.reglages.fcmax) D.reglages.fcmax=200;  // mesurée : 203 en 2022, 197 en 2023
   if(!D.cardio) D.cardio=[];
   if(!D.poids) D.poids=[];
+  brouillon=lireBrouillon();
+  series=brouillon.series||{};
   render(); majSync(); majForme();
 }
 
