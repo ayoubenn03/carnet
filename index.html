@@ -566,7 +566,9 @@ function courbe(vals,labels,couleur,inverse){
   const pts=vals.map((v,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="${couleur}"/>`).join("");
   const grille=[0,.5,1].map(f=>{const yy=m.t+f*(H-m.t-m.b);
     return `<line x1="${m.l}" y1="${yy}" x2="${W-m.r}" y2="${yy}" stroke="#DDE1E7"/>`;}).join("");
-  const axeY=[max,min].map((v,i)=>`<text class="axe" x="0" y="${i?H-m.b:m.t+4}">${Math.round(v)}</text>`).join("");
+  // Avec inverse, c'est la plus petite valeur qui est tracée en haut : les
+  // étiquettes doivent suivre, sinon l'axe contredit la courbe.
+  const axeY=(inverse?[min,max]:[max,min]).map((v,i)=>`<text class="axe" x="0" y="${i?H-m.b:m.t+4}">${Math.round(v)}</text>`).join("");
   const axeX=labels.map((l,i)=>(i===0||i===labels.length-1)
     ? `<text class="axe" x="${x(i).toFixed(1)}" y="${H-4}" text-anchor="${i?'end':'start'}">${l}</text>`:"").join("");
   return `<svg viewBox="0 0 ${W} ${H}">${grille}${axeY}${axeX}
@@ -574,6 +576,8 @@ function courbe(vals,labels,couleur,inverse){
 }
 
 /* ----- Cardio ----- */
+const TEINTE_CARDIO={course:"#B4531C",piscine:"#0E6E78",velo:"#6A4C93"};
+
 function planDuJour(){
   if(PRESC&&PRESC.cardio) return PRESC.cardio;
   return PLAN_CARDIO[new Date().getDay()]||null;
@@ -584,7 +588,7 @@ function carteSeance(){
   if(!p) return `<div class="plan"><div class="plan-titre">Pas de cardio prévu aujourd'hui</div>
     <p class="plan-cle">Repos. Tu peux quand même enregistrer une sortie ci-dessous.</p></div>`;
   const fc=zoneFC(p.fc);
-  return `<div class="plan" style="border-left:3px solid ${p.kind==="course"?"#B4531C":"#0E6E78"}">
+  return `<div class="plan" style="border-left:3px solid ${TEINTE_CARDIO[p.kind]||"#B4531C"}">
     <div class="plan-titre">${esc(p.titre)}</div>
     <table class="plan-t">${p.blocs.map(([a,b])=>
       `<tr><td class="plan-a">${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</table>
@@ -605,27 +609,35 @@ function carteSeance(){
 function vueCardio(){
   const sorties=D.cardio.filter(c=>c.kind===cardioKind).sort((a,b)=>a.date<b.date?1:-1);
   const chronoL=[...sorties].reverse();
-  const teinte=cardioKind==="course"?"#B4531C":"#0E6E78";
-  const all=chronoL.map(c=>c.secs/60/(cardioKind==="course"?c.dist:c.dist*10));
+  const teinte=TEINTE_CARDIO[cardioKind]||"#B4531C";
+  // Course : min/km. Piscine : min/100 m. Vélo : km/h, parce qu'une allure
+  // en min/km ne veut rien dire sur un vélo.
+  const velo=cardioKind==="velo";
+  const all=chronoL.map(c=>velo? c.dist/(c.secs/3600)
+                               : c.secs/60/(cardioKind==="course"?c.dist:c.dist*10));
 
-  return carteSeance()+`<div class="segments" style="margin-top:16px">
-      <button class="seg ${cardioKind==="course"?'actif':''}" data-cardio="course" ${cardioKind==="course"?'style="background:#B4531C"':''}>Course</button>
-      <button class="seg ${cardioKind==="piscine"?'actif':''}" data-cardio="piscine" ${cardioKind==="piscine"?'style="background:#0E6E78"':''}>Piscine</button>
-    </div>
+  return carteSeance()+`<div class="segments" style="margin-top:16px">`
+    +[["course","Course"],["piscine","Piscine"],["velo","Vélo"]].map(([k,l])=>
+      `<button class="seg ${cardioKind===k?'actif':''}" data-cardio="${k}" ${
+        cardioKind===k?`style="background:${TEINTE_CARDIO[k]}"`:''}>${l}</button>`).join("")
+    +`</div>
     <p class="rappel">Une fois la séance faite, entre ce que tu as réellement fait.</p>
     <div class="form">
-      <label class="lab">Distance (km)<input class="champ large" id="c-dist" inputmode="decimal"></label>
+      <label class="lab">Distance (${cardioKind==="piscine"?"m":"km"})<input class="champ large" id="c-dist" inputmode="decimal"></label>
       <label class="lab">Minutes<input class="champ large" id="c-min" inputmode="numeric"></label>
       <label class="lab">Secondes<input class="champ large" id="c-sec" inputmode="numeric"></label>
       <label class="lab">FC moyenne<input class="champ large" id="c-fc" inputmode="numeric"></label>
     </div>
     <button class="valider" id="ajout-cardio">Enregistrer la sortie</button>
-    ${all.length>1?`<div class="graphe" style="margin-top:16px">${courbe(all.map(a=>+a.toFixed(2)),chronoL.map(c=>dateCourte(c.date)),teinte,true)}
-      <p class="legende">Allure en min/${cardioKind==="course"?"km":"100 m"} — plus la courbe descend, plus tu vas vite.</p></div>`:""}
+    ${all.length>1?`<div class="graphe" style="margin-top:16px">${courbe(all.map(a=>+a.toFixed(2)),chronoL.map(c=>dateCourte(c.date)),teinte,!velo)}
+      <p class="legende">${velo
+        ?"Vitesse en km/h — plus la courbe monte, plus tu roules vite."
+        :`Allure en min/${cardioKind==="course"?"km":"100 m"} — plus la courbe monte, plus tu vas vite.`}</p></div>`:""}
     <section class="hist">`+sorties.slice(0,12).map(c=>
       `<div class="hist-ligne"><span>${dateCourte(c.date)}</span>
-       <span class="hist-vol">${c.dist} km · ${Math.floor(c.secs/60)}'${String(c.secs%60).padStart(2,"0")} · ${
-         cardioKind==="course"?allure(c.dist,c.secs)+"/km":allure(c.dist*10,c.secs)+"/100m"}${c.fc?" · "+c.fc+" bpm":""}</span></div>`).join("")
+       <span class="hist-vol">${c.dist} ${cardioKind==="piscine"?"m":"km"} · ${Math.floor(c.secs/60)}'${String(c.secs%60).padStart(2,"0")} · ${
+         velo ? (c.dist/(c.secs/3600)).toFixed(1)+" km/h"
+              : cardioKind==="course"?allure(c.dist,c.secs)+"/km":allure(c.dist*10,c.secs)+"/100m"}${c.fc?" · "+c.fc+" bpm":""}</span></div>`).join("")
     +`</section>
     <p class="rappel" style="margin-top:16px">${D.reglages.age
       ? `Zones calculées sur une FC max mesurée de ${fcmax()} bpm. `:""}<button class="mini" id="changer-age">${
