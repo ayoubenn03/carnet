@@ -220,18 +220,40 @@ button{cursor:pointer;font-family:inherit;}
 const CLE = "carnet:v1";
 
 const PLANNING = {
-  // Jambes le lundi : les deux courses tombent à J+3 et J+5, au lieu du
-  // J+2 qui faisait sauter la sortie du jeudi une semaine sur deux.
+  // Half-body haut du corps : push, pull, épaules et biceps fusionnent en
+  // deux séances. Le couché barre et les tractions reviennent donc deux
+  // fois par semaine chacun, ce qu'aucun split en quatre ne permettait.
+  // Jeudi porte la muscu ET le fractionné : le haut du corps ne gêne pas
+  // la course, et ça garde le fractionné à J+3 des jambes.
   1:{l:"Lundi",s:"legs",x:null},
-  2:{l:"Mardi",s:"push",x:null},
-  3:{l:"Mercredi",s:"pull",x:null},
-  4:{l:"Jeudi",s:null,x:"Course — fractionné court (plat)"},
-  5:{l:"Vendredi",s:"epa",x:null},
+  2:{l:"Mardi",s:null,x:"Repos ou vélo facile — 30 à 40 min"},
+  3:{l:"Mercredi",s:null,x:"Course facile — 30 min, respiration nasale"},
+  4:{l:"Jeudi",s:"upA",x:"Fractionné court (plat), après la muscu"},
+  5:{l:"Vendredi",s:null,x:"Repos ou vélo facile"},
   6:{l:"Samedi",s:null,x:"Sortie longue (plat ; trail quand le genou sera validé)"},
-  0:{l:"Dimanche",s:"bi",x:"Marche ou vélo — récup active"}
+  0:{l:"Dimanche",s:"upB",x:"Marche ou vélo — récup active"}
 };
 
 const BLOCS = {
+  // Deux séances haut du corps complètes. Chacune porte le couché et les
+  // tractions, dans un ordre inversé : ce qui est prioritaire se fait à
+  // froid. Jeudi lourd au couché, dimanche lourd aux tractions.
+  upA:{nom:"Upper A — Couché",duree:"50-55 min",teinte:"#A14A22",exos:[
+    {n:"Rotation externe épaule (poulie basse)",tag:"coiffe",r:45,note:"Avant tout le reste. Très léger, 2 × 15-20."},
+    {n:"Développé couché barre",r:180,note:"Prise moyenne, index sur les anneaux : une prise large ouvre l'épaule. La barre bloque le recul des bras, elle est plus sûre que les haltères pour l'épaule gauche. 4 × 6-8, deux reps en réserve, jamais à l'échec."},
+    {n:"Traction assistée",inverse:true,r:120,note:"5 × 5. Charge = assistance : plus c'est bas, plus c'est dur. Des séries courtes et propres, jamais traînées."},
+    {n:"Développé militaire machine",r:120,note:"Prise neutre uniquement (épaule gauche)."},
+    {n:"Tirage horizontal V-bar",r:120,note:"Avec sangles, le dos travaille au lieu des avant-bras."},
+    {n:"Élévations latérales",r:75,note:"3 × 12-15, jusqu'à la hauteur des épaules."},
+    {n:"Pushdown corde unilatéral",r:60,note:"Pas d'extension au-dessus de la tête."}]},
+  upB:{nom:"Upper B — Tractions",duree:"50-55 min",teinte:"#1F5E96",exos:[
+    {n:"Rotation externe épaule (poulie basse)",tag:"coiffe",r:45,note:"Avant tout le reste. Très léger, 2 × 15-20."},
+    {n:"Traction assistée",inverse:true,r:150,note:"6 × 4, à froid. Prends l'assistance la plus basse que tu tiens sur les six séries, pas sur la première."},
+    {n:"Développé couché barre",r:150,note:"Jour de volume : 3 × 8-10 à environ 80 % de la charge de jeudi. On cherche la technique, pas le record."},
+    {n:"Tirage vertical prise neutre",r:120,note:"Avec sangles. Amplitude complète plutôt que charge."},
+    {n:"Face pull",tag:"coiffe",r:45,note:"Santé d'épaule. Progression par les reps, jamais par la charge."},
+    {n:"Oiseau (deltoïde arrière)",r:60,note:"Léger. Épaule gauche : amplitude confortable."},
+    {n:"Curl barre EZ",r:75,note:"Supination complète, 2 reps en réserve. Stop si le long supinateur tire."}]},
   push:{nom:"Push",duree:"40 min",teinte:"#B4531C",exos:[
     {n:"Rotation externe épaule (poulie basse)",tag:"coiffe",r:45,note:"Avant tout le reste. Très léger, 2 × 15-20."},
     {n:"Développé militaire machine",r:120,note:"Prise neutre uniquement (épaule gauche)."},
@@ -260,11 +282,11 @@ const BLOCS = {
   legs:{nom:"Jambes",duree:"45-50 min",teinte:"#3E6B34",exos:[
     {n:"Abduction machine (moyen fessier)",tag:"activation",r:60,note:"Avant tout le reste. Léger, lent et contrôlé, 3 × 12-15."},
     {n:"Pas latéraux élastique",tag:"activation",r:45,note:"Élastique au-dessus des genoux, genoux fléchis et poussés vers l'extérieur. 2 × 12-15 pas par côté."},
-    {n:"Équilibre unipodal genou aligné",tag:"activation",r:45,note:"Genou fléchi 20-30°, au-dessus du 2e orteil. 2 × 30 s par côté."},
-    {n:"Hack squat",r:180,note:"EN PAUSE : douleur du genou en flexion profonde (s'asseoir, squat). Ne reprends pas avant l'avis du kiné ou du médecin du sport."},
-    {n:"Presse à cuisses",r:150,note:"EN PAUSE tant que le genou fait mal en flexion. Reprise en amplitude réduite (genou à ~60-90°) seulement si indolore."},
+    {n:"Équilibre unipodal genou aligné",tag:"activation",r:45,note:"Genou fléchi 20-30°, au-dessus du 2e orteil. 2 × 30 s à droite, 4 × 30 s à gauche."},
+    {n:"Hack squat",r:180,note:"Repris le 14/12 à 40 kg sans douleur. Remonte par paliers de 5 kg, et stop au premier signal du genou."},
+    {n:"Presse à cuisses",r:150,note:"240 kg le 14/12 sans douleur. Genou entre 60 et 90°, pas plus profond pour l'instant."},
     {n:"Leg curl allongé",r:90},
-    {n:"Leg extension",r:90,note:"Amplitude réduite, charge légère, seulement si indolore."},
+    {n:"Leg extension",r:90,note:"Unilatéral, gauche en premier : le droit ne fait que ce que le gauche a réussi. Amplitude réduite."},
     {n:"Hip thrust",r:120,note:"Indolore uniquement. Stop si le fessier droit tire."},
     {n:"Mollets debout",r:60}]},
   epa:{nom:"Épaules",duree:"20-25 min",teinte:"#8A6A1F",exos:[
@@ -680,7 +702,8 @@ function vueSemaine(){
 
     const etat = seance ? `<span class="sem-ok">${vol.toLocaleString("fr-FR")} kg</span>`
                : cardio && !muscu ? `<span class="sem-ok">${cardio.dist} ${cardio.kind==="piscine"?"m":"km"}</span>`
-               : passe ? `<span class="sem-non">non faite</span>`
+               : passe && muscu ? `<span class="sem-non">non faite</span>`
+               : passe ? `<span class="sem-att">—</span>`
                : `<span class="sem-att">à venir</span>`;
 
     return `<div class="sem-jour${estAjd?" sem-ajd":""}">
