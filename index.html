@@ -40,7 +40,6 @@ main{padding:16px 14px 24px;max-width:640px;margin:0 auto;}
 .exo-tete{display:flex;align-items:baseline;gap:8px;}
 .exo-nom{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:700;text-transform:uppercase;margin:0;line-height:1.1;}
 .pastille{font-size:10px;text-transform:uppercase;letter-spacing:.1em;background:#E4E8EE;color:#41505F;padding:2px 6px;border-radius:2px;white-space:nowrap;}
-.exo-note{font-size:12px;color:var(--gris);margin:4px 0 0;line-height:1.4;}
 .exo-repere{font-family:'JetBrains Mono',monospace;font-size:11px;color:#41505F;margin:4px 0 0;}
 
 .grille{display:grid;grid-template-columns:34px 1fr 1fr 24px;gap:6px;align-items:center;margin-top:10px;}
@@ -131,10 +130,9 @@ svg{display:block;width:100%;height:auto;overflow:visible;}
 .compte{background:var(--carte);border:1px solid var(--trait);border-radius:2px;padding:14px;margin-top:16px;}
 .compte input{width:100%;padding:10px;border:1px solid var(--trait);border-radius:2px;font-size:16px;margin:8px 0;}
 
-.objectif{background:#F0F4EF;border-left:2px solid #3E6B34;font-size:12.5px;line-height:1.45;
-  margin:8px 0 0;padding:7px 9px;}
-.objectif b{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:11px;
-  color:#3E6B34;margin-right:6px;}
+.objectif{font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.5;
+  color:#2A3C33;background:#F0F4EF;border-left:2px solid #3E6B34;
+  margin:6px 0 0;padding:5px 8px;overflow-wrap:anywhere;}
 
 .recup{margin-left:auto;border:1px solid var(--trait);background:#F4F6F8;color:#41505F;border-radius:2px;
   padding:3px 7px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;white-space:nowrap;}
@@ -236,65 +234,60 @@ const PLANNING = {
 };
 
 const BLOCS = {
-  // Haut du corps complet en une séance. L'ordre n'est pas décoratif :
-  // le couché barre et les tractions sont les deux objectifs, ils passent
-  // donc à froid, avant tout le reste.
+  // Chaque exercice porte trois champs et rien de plus : `obj` (séries ×
+  // reps), `tempo` (excentrique-pause-concentrique) et `cle`, une
+  // contrainte en trois mots quand elle est médicalement nécessaire.
+  // Tout le reste encombrait la carte pendant la séance.
   up:{nom:"Upper",duree:"55-65 min",teinte:"#A14A22",exos:[
-    {n:"Rotation externe épaule (poulie basse)",tag:"coiffe",r:45,note:"Avant tout le reste. Très léger, 2 × 15-20."},
-    {n:"Développé couché barre",r:180,note:"Prise moyenne, index sur les anneaux : une prise large ouvre l'épaule. La barre bloque le recul des bras, elle est plus sûre que les haltères pour l'épaule gauche. 4 × 6-8, deux reps en réserve, jamais à l'échec."},
-    {n:"Traction assistée",inverse:true,r:120,note:"5 × 5. Charge = assistance : plus c'est bas, plus c'est dur. Des séries courtes et propres, jamais traînées jusqu'à l'échec."},
-    {n:"Développé militaire machine",r:120,note:"Prise neutre uniquement (épaule gauche)."},
-    {n:"Tirage horizontal V-bar",r:120,note:"Avec sangles, le dos travaille au lieu des avant-bras."},
-    {n:"Élévations latérales",r:75,note:"3 × 12-15, jusqu'à la hauteur des épaules."},
-    {n:"Oiseau (deltoïde arrière)",r:60,note:"Léger. Épaule gauche : amplitude confortable."},
-    {n:"Pushdown corde unilatéral",r:60,note:"Pas d'extension au-dessus de la tête."}]},
+    {n:"Rotation externe épaule (poulie basse)",tag:"coiffe",r:45,obj:"2 × 15-20",tempo:"3-0-2"},
+    {n:"Développé couché barre",r:180,obj:"4 × 6-8",tempo:"2-1-1",cle:"prise moyenne"},
+    {n:"Traction assistée",inverse:true,r:120,obj:"5 × 5",tempo:"2-1-1",cle:"charge = assistance"},
+    {n:"Développé militaire machine",r:120,obj:"3 × 12-15",tempo:"2-0-1",cle:"prise neutre"},
+    {n:"Tirage horizontal V-bar",r:120,obj:"3 × 12-14",tempo:"2-1-1",cle:"avec sangles"},
+    {n:"Élévations latérales",r:75,obj:"3 × 12-15",tempo:"2-0-2"},
+    {n:"Oiseau (deltoïde arrière)",r:60,obj:"3 × 15-18",tempo:"2-1-2"},
+    {n:"Barre au front (EZ, derrière la tête)",r:90,obj:"3 × 10-12",tempo:"3-1-1",cle:"coudes serrés"}]},
   push:{nom:"Push",duree:"40 min",teinte:"#B4531C",exos:[
-    {n:"Rotation externe épaule (poulie basse)",tag:"coiffe",r:45,note:"Avant tout le reste. Très léger, 2 × 15-20."},
-    {n:"Développé militaire machine",r:120,note:"Prise neutre uniquement (épaule gauche)."},
-    {n:"Développé couché haltères",r:150,note:"Charge par haltère."},
-    {n:"Élévations latérales",r:75},
-    {n:"Élévation frontale poulie unilatérale",r:60},
-    {n:"Pushdown corde unilatéral",r:60}]},
-  // Les curls sont partis dans le bloc `bi` du dimanche : le pull devient
-  // une vraie séance de dos au lieu d'être à moitié des biceps.
+    {n:"Rotation externe épaule (poulie basse)",tag:"coiffe",r:45,obj:"2 × 15-20",tempo:"3-0-2"},
+    {n:"Développé militaire machine",r:120,obj:"3 × 12-15",tempo:"2-0-1",cle:"prise neutre"},
+    {n:"Développé couché barre",r:180,obj:"4 × 6-8",tempo:"2-1-1",cle:"prise moyenne"},
+    {n:"Élévations latérales",r:75,obj:"3 × 12-15",tempo:"2-0-2"},
+    {n:"Élévation frontale poulie unilatérale",r:60,obj:"3 × 14-18",tempo:"2-0-2"},
+    {n:"Barre au front (EZ, derrière la tête)",r:90,obj:"3 × 10-12",tempo:"3-1-1",cle:"coudes serrés"}]},
   pull:{nom:"Pull",duree:"40 min",teinte:"#1B4E8C",exos:[
-    {n:"Face pull",tag:"coiffe",r:45,note:"Activation + santé d'épaule. Léger, contrôlé."},
-    {n:"Traction assistée",inverse:true,r:120,note:"Charge = assistance : plus c'est bas, plus c'est dur."},
-    {n:"Tirage horizontal V-bar",r:120,note:"Avec sangles de tirage, le dos travaille au lieu des avant-bras."},
-    {n:"Tirage vertical prise neutre",r:120,note:"Avec sangles. Cherche l'amplitude complète, pas la charge."},
-    {n:"Élévations latérales",r:75,note:"Léger, 3 × 14-18, jusqu'à la hauteur des épaules."},
-    {n:"Oiseau (deltoïde arrière)",r:60,note:"Léger, 3 × 15. Épaule gauche : amplitude confortable."}]},
+    {n:"Face pull",tag:"coiffe",r:45,obj:"3 × 16-20",tempo:"2-1-2"},
+    {n:"Traction assistée",inverse:true,r:120,obj:"5 × 5",tempo:"2-1-1",cle:"charge = assistance"},
+    {n:"Tirage horizontal V-bar",r:120,obj:"3 × 12-14",tempo:"2-1-1",cle:"avec sangles"},
+    {n:"Tirage vertical prise neutre",r:120,obj:"3 × 12-14",tempo:"2-1-1",cle:"avec sangles"},
+    {n:"Élévations latérales",r:75,obj:"3 × 14-18",tempo:"2-0-2"},
+    {n:"Oiseau (deltoïde arrière)",r:60,obj:"3 × 15-18",tempo:"2-1-2",cle:"amplitude confortable"}]},
   bi:{nom:"Biceps",duree:"20-25 min",teinte:"#4A5A8C",exos:[
-    {n:"Curl barre EZ",r:75,note:"Supination complète, 2 reps en réserve."},
-    {n:"Curl unilatéral poulie debout",r:60,note:"3 × 12-15, coude fixe le long du corps."},
-    {n:"Curl marteau",r:60,note:"Reprise en charge légère : le long supinateur va mieux, remonte progressivement et stop si ça tire."},
-    {n:"Gainage latéral",r:45,note:"3 × 20-30 s par côté. Deux minutes qui servent ton genou."}]},
-  // Les fessiers passent en ouverture, en activation : allumés avant les
-  // séries lourdes, ils tiennent le genou dans l'axe quand ça compte.
-  // Trois exercices légers, pas les quinze séries du bloc `fess`, sinon
-  // le lundi déborde et la course du jeudi saute.
+    {n:"Curl barre EZ",r:75,obj:"3 × 12-15",tempo:"3-0-1"},
+    {n:"Curl unilatéral poulie debout",r:60,obj:"3 × 15-18",tempo:"2-0-2",cle:"coude fixe"},
+    {n:"Curl marteau",r:60,obj:"3 × 15-20",tempo:"2-0-2",cle:"stop si ça tire"},
+    {n:"Gainage latéral",r:45,obj:"3 × 40-45 s",tempo:"—",cle:"noter les secondes"}]},
   legs:{nom:"Jambes",duree:"45-50 min",teinte:"#3E6B34",exos:[
-    {n:"Abduction machine (moyen fessier)",tag:"activation",r:60,note:"Avant tout le reste. Léger, lent et contrôlé, 3 × 12-15."},
-    {n:"Pas latéraux élastique",tag:"activation",r:45,note:"Élastique au-dessus des genoux, genoux fléchis et poussés vers l'extérieur. 2 × 12-15 pas par côté."},
-    {n:"Équilibre unipodal genou aligné",tag:"activation",r:45,note:"Genou fléchi 20-30°, au-dessus du 2e orteil. 2 × 30 s à droite, 4 × 30 s à gauche."},
-    {n:"Hack squat",r:180,note:"Repris le 14/12 à 40 kg sans douleur. Remonte par paliers de 5 kg, et stop au premier signal du genou."},
-    {n:"Presse à cuisses",r:150,note:"240 kg le 14/12 sans douleur. Genou entre 60 et 90°, pas plus profond pour l'instant."},
-    {n:"Leg curl allongé",r:90},
-    {n:"Leg extension",r:90,note:"Unilatéral, gauche en premier : le droit ne fait que ce que le gauche a réussi. Amplitude réduite."},
-    {n:"Hip thrust",r:120,note:"Indolore uniquement. Stop si le fessier droit tire."},
-    {n:"Mollets debout",r:60}]},
+    {n:"Abduction machine (moyen fessier)",tag:"activation",r:60,obj:"2 × 12-15",tempo:"2-1-2"},
+    {n:"Pas latéraux élastique",tag:"activation",r:45,obj:"2 × 12-15 pas",tempo:"—",cle:"noter les pas"},
+    {n:"Équilibre unipodal genou aligné",tag:"activation",r:45,obj:"2 × 30 s D · 4 × 30 s G",tempo:"—",cle:"noter les secondes"},
+    {n:"Hack squat",r:180,obj:"3 × 14-16",tempo:"3-1-1",cle:"paliers de 5 kg"},
+    {n:"Presse à cuisses",r:150,obj:"3 × 14-18",tempo:"2-1-1",cle:"genou 60-90°"},
+    {n:"Leg curl allongé",r:90,obj:"3 × 16-18",tempo:"2-1-2"},
+    {n:"Leg extension",r:90,obj:"3 × 16-18",tempo:"2-1-2",cle:"unilatéral, gauche d'abord"},
+    {n:"Hip thrust",r:120,obj:"3 × 14-18",tempo:"2-1-1"},
+    {n:"Mollets debout",r:60,obj:"3 × 16-18",tempo:"2-1-2"}]},
   epa:{nom:"Épaules",duree:"20-25 min",teinte:"#8A6A1F",exos:[
-    {n:"Rotation externe épaule (poulie basse)",tag:"coiffe",r:45,note:"Très léger, 2 × 15-20."},
-    {n:"Élévations latérales",r:75,note:"3 × 12-15, léger, jusqu'à la hauteur des épaules."},
-    {n:"Élévation frontale poulie unilatérale",r:60,note:"2 × 15, léger."},
-    {n:"Face pull",tag:"coiffe",r:45,note:"2 × 15-20, léger, contrôlé."}]},
+    {n:"Rotation externe épaule (poulie basse)",tag:"coiffe",r:45,obj:"2 × 15-20",tempo:"3-0-2"},
+    {n:"Élévations latérales",r:75,obj:"3 × 12-15",tempo:"2-0-2"},
+    {n:"Élévation frontale poulie unilatérale",r:60,obj:"2 × 15-18",tempo:"2-0-2"},
+    {n:"Face pull",tag:"coiffe",r:45,obj:"2 × 16-20",tempo:"2-1-2"}]},
   fess:{nom:"Fessiers",duree:"35-40 min",teinte:"#7A4E8C",exos:[
-    {n:"Abduction machine (moyen fessier)",r:60,note:"Léger, lent et contrôlé. 3 × 12-15. Tu dois sentir le côté du fessier."},
-    {n:"Pas latéraux élastique",r:45,note:"Élastique au-dessus des genoux, genoux fléchis, genoux poussés vers l'extérieur. 3 × 12-15 pas par côté."},
-    {n:"Hip thrust",r:120,note:"Léger, indolore uniquement. Stop si le fessier droit tire."},
-    {n:"Coquille (clamshell) élastique",r:45,note:"Allongé sur le côté, genoux fléchis, pieds joints, élastique au-dessus des genoux. Ouvre le genou du haut sans bouger le bassin. 3 × 15 par côté."},
-    {n:"Équilibre unipodal genou aligné",r:45,note:"Debout sur une jambe, genou fléchi 20-30°, face à un miroir. Le genou reste au-dessus du 2e orteil, il ne rentre pas vers l'intérieur. 3 × 30 s par côté."},
-    {n:"Gainage latéral",r:45,note:"3 × 20-30 s par côté, bassin stable."}]}
+    {n:"Abduction machine (moyen fessier)",r:60,obj:"3 × 12-15",tempo:"2-1-2"},
+    {n:"Pas latéraux élastique",r:45,obj:"3 × 12-15 pas",tempo:"—",cle:"noter les pas"},
+    {n:"Hip thrust",r:120,obj:"3 × 14-18",tempo:"2-1-1"},
+    {n:"Coquille (clamshell) élastique",r:45,obj:"3 × 15",tempo:"2-1-2"},
+    {n:"Équilibre unipodal genou aligné",r:45,obj:"3 × 30 s",tempo:"—",cle:"noter les secondes"},
+    {n:"Gainage latéral",r:45,obj:"3 × 20-30 s",tempo:"—",cle:"noter les secondes"}]}
 };
 
 /* Séance cardio prescrite selon le jour */
@@ -524,11 +517,16 @@ function precedents(t,nom){
   const e=d.exos.find(x=>x.n===nom); return e?e.sets:[];
 }
 
-function cibleExo(nom){
-  if(!PRESC||!PRESC.muscu||!PRESC.muscu.exos) return "";
-  const c=PRESC.muscu.exos.find(x=>x.n===nom);
-  if(!c) return "";
-  return `<p class="objectif"><b>Objectif</b> ${esc(c.cible)}${c.note?` — ${esc(c.note)}`:""}</p>`;
+// Une seule ligne par exercice : la cible du coach si elle existe, sinon
+// celle du bloc, puis le tempo et la contrainte. Rien d'autre.
+function objectifExo(exo){
+  const c=(PRESC&&PRESC.muscu&&PRESC.muscu.exos)?PRESC.muscu.exos.find(x=>x.n===exo.n):null;
+  const bouts=[];
+  if(c&&c.cible) bouts.push(esc(c.cible));
+  else if(exo.obj) bouts.push(esc(exo.obj));
+  if(exo.tempo&&exo.tempo!=="—") bouts.push("tempo "+esc(exo.tempo));
+  if(exo.cle) bouts.push(esc(exo.cle));
+  return bouts.length?`<p class="objectif">${bouts.join(" · ")}</p>`:"";
 }
 
 function vueSeance(){
@@ -549,9 +547,8 @@ function vueSeance(){
     h+=`<section class="exo" data-exo="${ei}">
       <div class="exo-tete"><h2 class="exo-nom">${esc(exo.n)}</h2>${exo.tag?`<span class="pastille">${exo.tag}</span>`:''}
         <button class="recup" data-recup="${exo.r}">↻ ${fmtRecup(exo.r)}</button></div>
-      ${exo.note?`<p class="exo-note">${esc(exo.note)}</p>`:''}
-      ${!prec.length&&REPERES[exo.n]?`<p class="exo-repere">Repère ancien carnet : ${esc(REPERES[exo.n])}</p>`:''}
-      ${cibleExo(exo.n)}
+      ${objectifExo(exo)}
+      ${!prec.length&&REPERES[exo.n]?`<p class="exo-repere">${esc(REPERES[exo.n])}</p>`:''}
       <div class="grille">
         <span class="col">Série</span><span class="col">kg</span><span class="col">reps</span><span class="col"></span>`;
     for(let i=0;i<nb;i++){
