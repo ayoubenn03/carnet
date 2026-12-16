@@ -220,40 +220,34 @@ button{cursor:pointer;font-family:inherit;}
 const CLE = "carnet:v1";
 
 const PLANNING = {
-  // Half-body haut du corps : push, pull, épaules et biceps fusionnent en
-  // deux séances. Le couché barre et les tractions reviennent donc deux
-  // fois par semaine chacun, ce qu'aucun split en quatre ne permettait.
-  // Jeudi porte la muscu ET le fractionné : le haut du corps ne gêne pas
-  // la course, et ça garde le fractionné à J+3 des jambes.
+  // Un seul haut du corps dans la semaine, le mercredi : push, pull et
+  // épaules dans la même séance, construite autour du développé couché
+  // barre et des tractions. Les trois courses tombent à J+1 (facile),
+  // J+3 (fractionné) et J+5 (sortie longue) après les jambes : seule la
+  // séance facile est voisine du lundi, et elle se remplace par du vélo
+  // si les cuisses tirent encore.
   1:{l:"Lundi",s:"legs",x:null},
-  2:{l:"Mardi",s:null,x:"Repos ou vélo facile — 30 à 40 min"},
-  3:{l:"Mercredi",s:null,x:"Course facile — 30 min, respiration nasale"},
-  4:{l:"Jeudi",s:"upA",x:"Fractionné court (plat), après la muscu"},
+  2:{l:"Mardi",s:null,x:"Course facile — 30 min, respiration nasale (vélo si les jambes tirent)"},
+  3:{l:"Mercredi",s:"up",x:null},
+  4:{l:"Jeudi",s:null,x:"Course — fractionné court (plat)"},
   5:{l:"Vendredi",s:null,x:"Repos ou vélo facile"},
   6:{l:"Samedi",s:null,x:"Sortie longue (plat ; trail quand le genou sera validé)"},
-  0:{l:"Dimanche",s:"upB",x:"Marche ou vélo — récup active"}
+  0:{l:"Dimanche",s:"bi",x:"Marche ou vélo — récup active"}
 };
 
 const BLOCS = {
-  // Deux séances haut du corps complètes. Chacune porte le couché et les
-  // tractions, dans un ordre inversé : ce qui est prioritaire se fait à
-  // froid. Jeudi lourd au couché, dimanche lourd aux tractions.
-  upA:{nom:"Upper A — Couché",duree:"50-55 min",teinte:"#A14A22",exos:[
+  // Haut du corps complet en une séance. L'ordre n'est pas décoratif :
+  // le couché barre et les tractions sont les deux objectifs, ils passent
+  // donc à froid, avant tout le reste.
+  up:{nom:"Upper",duree:"55-65 min",teinte:"#A14A22",exos:[
     {n:"Rotation externe épaule (poulie basse)",tag:"coiffe",r:45,note:"Avant tout le reste. Très léger, 2 × 15-20."},
     {n:"Développé couché barre",r:180,note:"Prise moyenne, index sur les anneaux : une prise large ouvre l'épaule. La barre bloque le recul des bras, elle est plus sûre que les haltères pour l'épaule gauche. 4 × 6-8, deux reps en réserve, jamais à l'échec."},
-    {n:"Traction assistée",inverse:true,r:120,note:"5 × 5. Charge = assistance : plus c'est bas, plus c'est dur. Des séries courtes et propres, jamais traînées."},
+    {n:"Traction assistée",inverse:true,r:120,note:"5 × 5. Charge = assistance : plus c'est bas, plus c'est dur. Des séries courtes et propres, jamais traînées jusqu'à l'échec."},
     {n:"Développé militaire machine",r:120,note:"Prise neutre uniquement (épaule gauche)."},
     {n:"Tirage horizontal V-bar",r:120,note:"Avec sangles, le dos travaille au lieu des avant-bras."},
     {n:"Élévations latérales",r:75,note:"3 × 12-15, jusqu'à la hauteur des épaules."},
-    {n:"Pushdown corde unilatéral",r:60,note:"Pas d'extension au-dessus de la tête."}]},
-  upB:{nom:"Upper B — Tractions",duree:"50-55 min",teinte:"#1F5E96",exos:[
-    {n:"Rotation externe épaule (poulie basse)",tag:"coiffe",r:45,note:"Avant tout le reste. Très léger, 2 × 15-20."},
-    {n:"Traction assistée",inverse:true,r:150,note:"6 × 4, à froid. Prends l'assistance la plus basse que tu tiens sur les six séries, pas sur la première."},
-    {n:"Développé couché barre",r:150,note:"Jour de volume : 3 × 8-10 à environ 80 % de la charge de jeudi. On cherche la technique, pas le record."},
-    {n:"Tirage vertical prise neutre",r:120,note:"Avec sangles. Amplitude complète plutôt que charge."},
-    {n:"Face pull",tag:"coiffe",r:45,note:"Santé d'épaule. Progression par les reps, jamais par la charge."},
     {n:"Oiseau (deltoïde arrière)",r:60,note:"Léger. Épaule gauche : amplitude confortable."},
-    {n:"Curl barre EZ",r:75,note:"Supination complète, 2 reps en réserve. Stop si le long supinateur tire."}]},
+    {n:"Pushdown corde unilatéral",r:60,note:"Pas d'extension au-dessus de la tête."}]},
   push:{nom:"Push",duree:"40 min",teinte:"#B4531C",exos:[
     {n:"Rotation externe épaule (poulie basse)",tag:"coiffe",r:45,note:"Avant tout le reste. Très léger, 2 × 15-20."},
     {n:"Développé militaire machine",r:120,note:"Prise neutre uniquement (épaule gauche)."},
